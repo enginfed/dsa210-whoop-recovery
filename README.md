@@ -3,36 +3,32 @@
 DSA 210 Introduction to Data Science, Sabancı University, Fall 2026
 Engin Veli Fedaioğlu
 
-I have been wearing a WHOOP band since August 2026. I wear it 24/7 and only take it off for about 5-10 minutes a day to clean and disinfect it. In this project I use 134 days of my own WHOOP data (12 Aug - 23 Dec 2026) to see how my body changed when school started and during the exam period, and which daily behaviours are related to my recovery score.
-
-- Report: [reports/report.pdf](reports/report.pdf)
-- Notebooks: [01_eda](notebooks/01_eda.ipynb), [02_hypothesis_tests](notebooks/02_hypothesis_tests.ipynb), [03_machine_learning](notebooks/03_machine_learning.ipynb)
-
-## The four periods
-
-| Period | Dates | Days |
-|---|---|---|
-| Summer | 12 Aug - 27 Sep | 47 |
-| Early semester | 28 Sep - 31 Oct (classes started on 28 Sep) | 34 |
-| Exam period | 1 Nov - 14 Dec (first and second midterms) | 44 |
-| Flu | 15 Dec - 23 Dec (I had influenza; the second midterms ended on 21 Dec) | 9 |
-
-The flu days are kept separate, so that the effect of exams is not mixed with the effect of being sick.
-
-![Recovery over time](figures/01_recovery_timeline.png)
-
-## Summary of results
-
-- Starting school did not change my recovery. The first five weeks of the semester (65.4%) were the same as summer (64.4%).
-- The exam period did. Recovery went down by about 11 points (65.4% -> 54.4%), and I had 11 red days compared to 2 before. This is without the flu days.
-- My body showed signs of stress in the exam period: HRV went down by about 12.5 ms and resting heart rate went up by about 4 bpm. I slept the same number of hours and trained less, so this is not explained by sleeping less or exercising more.
-- My habits changed: I fell asleep about 45 minutes later and filled the WHOOP journal on only 34% of days (81% in summer).
-- When I got influenza on 15 Dec, my recovery dropped to 1% for two days and HRV and resting heart rate got even worse than in the exam period.
-- Sleeping at least 7 hours was related to about 16 points higher recovery, in every period including exams and the flu.
+**Main finding: starting school did not change my recovery, but the exam period did. My recovery dropped by about 11 points and my HRV and resting heart rate got worse, even though I slept the same number of hours.**
 
 ![Periods](figures/08_hypothesis_tests.png)
 
-## Data
+| | Summer | Early semester | Exam period | Flu |
+|---|---|---|---|---|
+| Dates | 12 Aug - 27 Sep | 28 Sep - 31 Oct | 1 Nov - 14 Dec | 15 - 23 Dec |
+| Mean recovery | 64% | 65% | 54% | 52% |
+| Red days (recovery <= 33%) | 3 of 46 | 2 of 34 | 11 of 44 | 2 of 9 |
+
+Report: [reports/report.pdf](reports/report.pdf) | Notebooks: [01_eda](notebooks/01_eda.ipynb), [02_hypothesis_tests](notebooks/02_hypothesis_tests.ipynb), [03_machine_learning](notebooks/03_machine_learning.ipynb)
+
+## Summary of results
+
+1. **Starting school did not matter.** The first five weeks of the semester looked the same as summer (65% vs 64%, p = 0.79).
+2. **The exam period did.** Recovery went down by about 11 points (p = 0.047), HRV went down by 12.5 ms and resting heart rate went up by 4 bpm (both p < 0.001). I slept the same number of hours and trained less, so this looks like stress from exams. The flu days are not included in this comparison.
+3. **My habits changed too.** I fell asleep about 45 minutes later and filled the WHOOP journal on only 34% of days (81% in summer). When I got influenza on 15 Dec, recovery dropped to 1% for two days.
+4. **Sleep helps in every period.** After at least 7 hours of sleep my recovery was about 16 points higher, also during exams and the flu.
+
+## About the data
+
+I have been wearing a WHOOP band since August 2026. I wear it 24/7 and only take it off for about 5-10 minutes a day to clean and disinfect it. In this project I use 134 days of my own WHOOP data (12 Aug - 23 Dec 2026). Classes started on 28 Sep, the first and second midterms were in Nov-Dec (the second midterms ended on 21 Dec), and I had influenza from 15 Dec. The flu days are kept as a separate period, so that the effect of exams is not mixed with the effect of being sick.
+
+![Recovery over time](figures/01_recovery_timeline.png)
+
+## Data files
 
 All data is my own and was exported from the WHOOP app on 23 Dec 2026.
 
