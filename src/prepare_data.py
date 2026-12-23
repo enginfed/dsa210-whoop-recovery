@@ -7,6 +7,7 @@ i.e. after the behaviours recorded on this day.
 
 Run from repo root:  python src/prepare_data.py
 Output:              data/processed/daily.csv
+(data/steps_daily.csv = daily phone step counts, merged by date)
 """
 from pathlib import Path
 import re
@@ -122,6 +123,13 @@ jr["yes"] = jr["Answered yes"].astype(int)
 jw = jr.pivot_table(index="Cycle start time", columns="q", values="yes", aggfunc="max")
 cyc = cyc.merge(jw, left_on="cycle_start", right_index=True, how="left")
 cyc["journal_filled"] = cyc[[c for c in cyc if c.startswith("j_")]].notna().any(axis=1).astype(int)
+
+# ---------------------------------------------------------------- phone steps
+# daily step totals from my iPhone (Apple Health export, phone sensor only)
+steps_file = RAW / "steps_daily.csv"
+if steps_file.exists():
+    steps = pd.read_csv(steps_file, parse_dates=["date"])
+    cyc = cyc.merge(steps, on="date", how="left")
 
 # ---------------------------------------------------------------- save
 first = ["date", "weekday", "recovery", "next_recovery", "prev_recovery", "hrv", "rhr",
