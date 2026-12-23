@@ -18,13 +18,13 @@ Report: [reports/report.pdf](reports/report.pdf) | Notebooks: [01_eda](notebooks
 ## Summary of results
 
 1. **Starting school did not matter.** The first five weeks of the semester looked the same as summer (65% vs 64%, p = 0.79).
-2. **The exam period did.** Recovery went down by about 11 points (p = 0.047), HRV went down by 12.5 ms and resting heart rate went up by 4 bpm (both p < 0.001). I slept the same number of hours and trained less, so this looks like stress from exams. The flu days are not included in this comparison.
+2. **The exam period did.** Recovery went down by about 11 points (p = 0.047), HRV went down by 12.5 ms and resting heart rate went up by 4 bpm (both p < 0.001). I slept the same number of hours, trained less and walked about the same (phone steps), so this looks like stress from exams. The flu days are not included in this comparison.
 3. **My habits changed too.** I fell asleep about 45 minutes later and filled the WHOOP journal on only 34% of days (81% in summer). When I got influenza on 15 Dec, recovery dropped to 1% for two days.
 4. **Sleep helps in every period.** After at least 7 hours of sleep my recovery was about 16 points higher, also during exams and the flu.
 
 ## About the data
 
-I have been wearing a WHOOP band since August 2026. I wear it 24/7 and only take it off for about 5-10 minutes a day to clean and disinfect it. In this project I use 134 days of my own WHOOP data (12 Aug - 23 Dec 2026). Classes started on 28 Sep, the first and second midterms were in Nov-Dec (the second midterms ended on 21 Dec), and I had influenza from 15 Dec. The flu days are kept as a separate period, so that the effect of exams is not mixed with the effect of being sick.
+I have been wearing a WHOOP band since August 2026. I wear it 24/7 and only take it off for about 5-10 minutes a day to clean and disinfect it. In this project I use 134 days of my own WHOOP data (12 Aug - 23 Dec 2026), together with the daily step counts from my iPhone (I changed phones on 25 Oct; on each day the larger total of the two phones is used, so steps are not counted twice). Classes started on 28 Sep, the first and second midterms were in Nov-Dec (the second midterms ended on 21 Dec), and I had influenza from 15 Dec. The flu days are kept as a separate period, so that the effect of exams is not mixed with the effect of being sick.
 
 ![Recovery over time](figures/01_recovery_timeline.png)
 
@@ -38,6 +38,7 @@ All data is my own and was exported from the WHOOP app on 23 Dec 2026.
 | data/sleeps.csv | 142 | one row per sleep or nap: sleep stages, efficiency, consistency |
 | data/workouts.csv | 65 | one row per workout: activity, strain, HR zones |
 | data/journal_entries.csv | 3194 | yes/no answers to daily journal questions |
+| data/steps_daily.csv | 134 | daily step counts from my iPhone (Apple Health export) |
 | data/processed/daily.csv | 134 | merged daily table made by src/prepare_data.py |
 
 A WHOOP cycle starts when I fall asleep. Each day's behaviours (strain, calories, workouts, journal) are matched with the recovery of the next cycle (`next_recovery`). Some personal journal questions were removed before uploading. Because I wear the band 24/7 (only 5-10 minutes off per day for cleaning), the physiological data is almost complete: only 1 missing day.
@@ -46,6 +47,7 @@ A WHOOP cycle starts when I fall asleep. Each day's behaviours (strain, calories
 
 - Mean recovery is 60% (median 62%), left-skewed, with 3 outliers at 1% (4 Nov: very little sleep, 15-16 Dec: influenza), kept because they are real.
 - I burn about 2300 kcal on a normal day (median 2297), up to almost 4000 kcal on days with long workouts.
+- My phone counted about 4900 steps on a normal day (median), a bit more in summer (6200 on average) than during the semester (about 5000), but the summer vs early semester difference is not significant (p = 0.15). Steps are not related to next-morning recovery (rho = 0.09, p = 0.32).
 - Spearman correlations with recovery: hours asleep 0.47, bedtime -0.33, REM sleep 0.28, respiratory rate -0.21. HRV and resting HR are part of how WHOOP calculates recovery, so their high correlation is expected.
 - Training days and days with more calories burned are followed by lower next-morning recovery (rho about -0.2).
 
@@ -84,7 +86,7 @@ Extra checks (in notebook 02): training days are followed by about 11 points low
 
 Target: next-morning recovery. I used 5-fold time-series cross-validation, so the model is always trained on earlier days and tested on later days.
 
-- Feature set A: things known in the evening (today's recovery, HRV, RHR, sleep last night, strain, calories burned, training, naps, weekend, exam period yes/no, flu yes/no)
+- Feature set A: things known in the evening (today's recovery, HRV, RHR, sleep last night, strain, calories burned, phone steps, training, naps, weekend, exam period yes/no, flu yes/no)
 - Feature set B: A + the sleep of the coming night
 
 ![Model comparison](figures/10_model_comparison.png)
@@ -103,7 +105,7 @@ With only evening information the models are about as good as the mean. Adding t
 
 Starting school did not change my recovery, but the exam period did: my HRV went down, my resting heart rate went up and my recovery dropped, even though I slept the same amount and exercised less. The flu days were not included in this comparison, so this looks like stress from exams. The flu at the end made everything worse. The one thing that helped in every period was sleeping at least 7 hours.
 
-Limitations: data from one person over about 4 months; observational data (no causal conclusions); the periods are also different seasons (shorter and colder days in Nov-Dec, and my skin temperature rose slowly from 33.4 °C in summer to 34.1 °C in the exam period), so part of the HRV and resting HR change could be seasonal and not only because of exams; the exam period start date was chosen after seeing the data (checked with the robustness test); the flu period is short (9 days) and overlaps with the end of the second midterms; the journal was mostly empty during exams; and the WHOOP recovery algorithm is not public.
+Limitations: data from one person over about 4 months; observational data (no causal conclusions); the periods are also different seasons (shorter and colder days in Nov-Dec, and my skin temperature rose slowly from 33.4 °C in summer to 34.1 °C in the exam period), so part of the HRV and resting HR change could be seasonal and not only because of exams; the exam period start date was chosen after seeing the data (checked with the robustness test); the flu period is short (9 days) and overlaps with the end of the second midterms; the journal was mostly empty during exams; phone steps are only counted when the phone is with me, and I changed phones on 25 Oct; and the WHOOP recovery algorithm is not public.
 
 ## Repository structure
 
