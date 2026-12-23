@@ -1,117 +1,123 @@
-# What Drives My Recovery? A Personal WHOOP Data Study
+# How Did School Affect My Body? A Personal WHOOP Data Study
 
-**DSA 210 – Introduction to Data Science · Sabancı University · Fall 2026**
+DSA 210 Introduction to Data Science, Sabancı University, Fall 2026
 Engin Veli Fedaioğlu
 
-> 134 days of my own WHOOP data (12 Aug – 23 Dec 2026): sleep, heart-rate variability, training and a daily habit journal.
-> **Question:** *which of my daily behaviours actually move my next-morning recovery score?*
+I have been wearing a WHOOP band since August 2026. I wear it 24/7 and only take it off for about 5-10 minutes a day to clean and disinfect it. In this project I use 134 days of my own WHOOP data (12 Aug - 23 Dec 2026) to see how my body changed when school started and during the exam period, and which daily behaviours are related to my recovery score.
 
-📄 **[Read the 4-page report (PDF)](reports/report.pdf)** · 📓 [EDA](notebooks/01_eda.ipynb) · 📓 [Hypothesis tests](notebooks/02_hypothesis_tests.ipynb) · 📓 [Machine learning](notebooks/03_machine_learning.ipynb)
+- Report: [reports/report.pdf](reports/report.pdf)
+- Notebooks: [01_eda](notebooks/01_eda.ipynb), [02_hypothesis_tests](notebooks/02_hypothesis_tests.ipynb), [03_machine_learning](notebooks/03_machine_learning.ipynb)
 
----
+## The four periods
 
-## TL;DR: 5 findings
-
-| | Finding | Evidence |
+| Period | Dates | Days |
 |---|---|---|
-| 😴 | **Sleeping ≥ 7 h is worth about +16 recovery points** | Mann–Whitney p < 0.001, Cohen's d = 0.83 |
-| 🌙 | **Falling asleep after 03:00 costs about 14 points** | Mann–Whitney p < 0.001 |
-| 🏋️ | **A training day lowers next-morning recovery by about 11 points** | Mann–Whitney p = 0.023 |
-| 📉 | **Recovery dropped about 11 points in Nov–Dec** although sleep duration stayed the same; HRV fell about 13 ms and resting HR rose about 4 bpm | Mann–Whitney p = 0.018 |
-| 🍳 | **No single journal habit has a reliable effect** once 21 tests are corrected for multiple testing | best BH q = 0.29 |
+| Summer | 12 Aug - 27 Sep | 47 |
+| Early semester | 28 Sep - 31 Oct (classes started on 28 Sep) | 34 |
+| Exam period | 1 Nov - 14 Dec (first and second midterms) | 44 |
+| Flu | 15 Dec - 23 Dec (I had influenza; the second midterms ended on 21 Dec) | 9 |
 
-And for prediction: **tomorrow's recovery is mostly decided tonight**. Evening information alone cannot beat the average, but adding the coming night's sleep reduces the error (MAE 17.8 → 16.5) and lifts green-day classification to ROC AUC 0.68.
+The flu days are kept separate, so that the effect of exams is not mixed with the effect of being sick.
 
----
+![Recovery over time](figures/01_recovery_timeline.png)
 
-## 1. Data
+## Summary of results
 
-All data is my own, exported from the WHOOP app on 23 Dec 2026.
+- Starting school did not change my recovery. The first five weeks of the semester (65.4%) were the same as summer (64.4%).
+- The exam period did. Recovery went down by about 11 points (65.4% -> 54.4%), and I had 11 red days compared to 2 before. This is without the flu days.
+- My body showed signs of stress in the exam period: HRV went down by about 12.5 ms and resting heart rate went up by about 4 bpm. I slept the same number of hours and trained less, so this is not explained by sleeping less or exercising more.
+- My habits changed: I fell asleep about 45 minutes later and filled the WHOOP journal on only 34% of days (81% in summer).
+- When I got influenza on 15 Dec, my recovery dropped to 1% for two days and HRV and resting heart rate got even worse than in the exam period.
+- Sleeping at least 7 hours was related to about 16 points higher recovery, in every period including exams and the flu.
 
-| File | Rows | One row = |
+![Periods](figures/08_hypothesis_tests.png)
+
+## Data
+
+All data is my own and was exported from the WHOOP app on 23 Dec 2026.
+
+| File | Rows | Description |
 |---|---|---|
-| [`data/physiological_cycles.csv`](data/physiological_cycles.csv) | 134 | one day: recovery %, resting HR, HRV, skin temp, SpO₂, strain, sleep summary |
-| [`data/sleeps.csv`](data/sleeps.csv) | 142 | one sleep or nap: light / deep / REM minutes, efficiency, consistency |
-| [`data/workouts.csv`](data/workouts.csv) | 65 | one workout: activity, strain, HR zones (walking, gym, padel, swimming, rowing) |
-| [`data/journal_entries.csv`](data/journal_entries.csv) | 3,194 | one yes/no answer to a daily journal question (caffeine, protein, screens in bed, …) |
-| [`data/processed/daily.csv`](data/processed/daily.csv) | 134 | **one tidy row per day**, built by [`src/prepare_data.py`](src/prepare_data.py) |
+| data/physiological_cycles.csv | 134 | one row per day: recovery, resting HR, HRV, skin temp, SpO2, strain, calories burned, sleep |
+| data/sleeps.csv | 142 | one row per sleep or nap: sleep stages, efficiency, consistency |
+| data/workouts.csv | 65 | one row per workout: activity, strain, HR zones |
+| data/journal_entries.csv | 3194 | yes/no answers to daily journal questions |
+| data/processed/daily.csv | 134 | merged daily table made by src/prepare_data.py |
 
-**How the days are linked.** A WHOOP *cycle* starts when I fall asleep. Each day's behaviours (strain, workouts, journal) are paired with the **next** cycle's recovery (`next_recovery`), so cause comes before effect in time.
+A WHOOP cycle starts when I fall asleep. Each day's behaviours (strain, calories, workouts, journal) are matched with the recovery of the next cycle (`next_recovery`). Some personal journal questions were removed before uploading. Because I wear the band 24/7 (only 5-10 minutes off per day for cleaning), the physiological data is almost complete: only 1 missing day.
 
-**Privacy.** A few personal journal questions were removed before upload and are not part of the analysis.
+## Exploratory data analysis
 
-**Data quality.** Physiological data is complete (1 missing day). The journal was filled on only 70 of 134 days, so journal results rest on smaller samples and are not imputed.
-
-## 2. Exploratory analysis
-
-![Recovery timeline](figures/01_recovery_timeline.png)
-
-* Mean recovery is 60 % (median 62 %). The distribution is left-skewed with 3 IQR outliers at 1 %, which are real sick or no-sleep days and were kept.
-* The 7-day average **falls from about 65 % (Aug–Oct) to about 54 % (Nov–Dec)**.
-* Strongest correlates (Spearman ρ): hours asleep **+0.47**, bedtime **−0.33**, REM minutes +0.28, respiratory rate −0.21. HRV (+0.85) and resting HR (−0.63) are inputs of the score itself.
+- Mean recovery is 60% (median 62%), left-skewed, with 3 outliers at 1% (4 Nov: very little sleep, 15-16 Dec: influenza), kept because they are real.
+- I burn about 2300 kcal on a normal day (median 2297), up to almost 4000 kcal on days with long workouts.
+- Spearman correlations with recovery: hours asleep 0.47, bedtime -0.33, REM sleep 0.28, respiratory rate -0.21. HRV and resting HR are part of how WHOOP calculates recovery, so their high correlation is expected.
+- Training days and days with more calories burned are followed by lower next-morning recovery (rho about -0.2).
 
 ![Sleep vs recovery](figures/07_sleep_scatter.png)
 
-## 3. Hypothesis tests
+## Hypothesis tests
 
-All tests are two-sided at α = 0.05. Because recovery is skewed and bounded, the main test is **Mann–Whitney U**, with Welch's t as a check (both agree in every case).
+All tests are two-sided with alpha = 0.05. The flu days are not used in H2, H3 and H4. The 95% confidence intervals are bootstrap intervals for the difference in means. Recovery is not normally distributed, so I used Mann-Whitney U as the main test (Welch's t-test as a check).
 
-![Hypothesis tests](figures/08_hypothesis_tests.png)
-
-| # | H₀ | Test | Result | Decision |
+| | Question | Test | Result (difference, 95% CI) | Decision |
 |---|---|---|---|---|
-| H1 | Recovery is the same after ≥ 7 h and < 7 h sleep | Mann–Whitney | 69.5 vs 53.0, p < 0.001 | **reject** |
-| H2 | Recovery is the same whether I fall asleep before or after 03:00 | Mann–Whitney | 68.3 vs 54.0, p < 0.001 | **reject** |
-| H3 | Next-morning recovery is the same after training and rest days | Mann–Whitney | 51.0 vs 62.1, p = 0.023 | **reject** |
-| H4a | All 7 weekdays have the same recovery | Kruskal–Wallis | H = 8.65, p = 0.19 | fail to reject |
-| H4b | Weekend = weekday | Mann–Whitney | 67.2 vs 57.8, p = 0.018 | reject (exploratory) |
-| H5 | Aug–Oct = Nov–Dec | Mann–Whitney | 64.8 vs 53.9, p = 0.018 | **reject** |
-| H6 | "≥ 7 h sleep" and "green recovery" are independent | χ², df = 1 | χ² = 10.8, p = 0.001 | **reject** |
-| H7 | Each of 21 journal habits leaves next-morning recovery unchanged | Mann–Whitney + Bonferroni / BH | smallest q = 0.29 | fail to reject (all) |
+| H1 | Did starting school lower my recovery? (summer vs early semester) | Mann-Whitney | 64.4 vs 65.4, diff +1.0 [-7.1, 9.0], p = 0.79 | fail to reject |
+| H2 | Did the exam period lower my recovery? (early semester vs exam period) | Mann-Whitney | 65.4 vs 54.4, diff -11.0 [-20.0, -1.6], p = 0.047 | reject |
+| H3 | Did HRV and resting HR change in the exam period? (Bonferroni, alpha/2) | Mann-Whitney | HRV -12.5 ms [-17.2, -7.5], RHR +4.0 bpm [2.4, 5.6], both p < 0.001 | reject |
+| H4 | Is filling the journal independent of the period? | chi-square, df = 2 | chi2 = 22.0, p < 0.001 | reject |
+| H5 | Is recovery the same after >= 7 h and < 7 h of sleep? | Mann-Whitney | 69.5 vs 53.0, diff +16.5 [10.1, 23.2], p < 0.001 | reject |
 
-**χ² in plain words:** after ≥ 7 h of sleep, 60 % of mornings were green; after < 7 h, only 32 %.
+Robustness check: I chose 1 Nov as the start of the exam period after looking at the data, so I also tried 25 Oct, 8 Nov and 15 Nov (my DSA 210 midterm was on 15 Nov). For every start date recovery is 11-12 points lower (p between 0.012 and 0.047), HRV is 12-15 ms lower and resting HR is 4-5 bpm higher (p < 0.001), and hours asleep do not change. So the result does not depend on the exact date.
 
-**Journal habits.** Protein and anti-inflammatory days look better before correction (p = 0.014, 0.033), but with 21 tests about one false positive is expected by chance (P = 0.66). They are **leads for future data collection, not findings**.
+For H4, I filled the journal on 81% of days in summer, 44% in the early semester and 34% in the exam period. Because of this, the journal has almost no data from the exam period and is not used for the main conclusions.
 
-![Journal habits](figures/09_journal_habits.png)
+![Journal by period](figures/13_journal_by_period.png)
 
-## 4. Machine learning
+For H5, the effect of sleep is there in every period:
 
-Target: next-morning recovery. Validation: **5-fold expanding-window time-series CV** (always train on the past, test on the future).
+| | < 7 h sleep | >= 7 h sleep |
+|---|---|---|
+| Summer | 58.7 | 71.1 |
+| Early semester | 57.8 | 72.9 |
+| Exam period | 45.9 | 66.7 |
+| Flu | 45.4 | 59.2 |
+
+Extra checks (in notebook 02): training days are followed by about 11 points lower recovery (p = 0.023), there is no difference between weekdays, and none of the 21 journal habits is significant after multiple testing correction.
+
+## Machine learning
+
+Target: next-morning recovery. I used 5-fold time-series cross-validation, so the model is always trained on earlier days and tested on later days.
+
+- Feature set A: things known in the evening (today's recovery, HRV, RHR, sleep last night, strain, calories burned, training, naps, weekend, exam period yes/no, flu yes/no)
+- Feature set B: A + the sleep of the coming night
 
 ![Model comparison](figures/10_model_comparison.png)
 
-| Features | Best model | MAE | R² | Green-day ROC AUC |
+| Features | Model | MAE | R2 | ROC AUC (green day) |
 |---|---|---|---|---|
-| Baseline (training mean) | – | 17.8 | −0.04 | 0.50 |
-| A · evening only | Ridge | 18.1 | −0.07 | 0.58 |
-| **B · + tonight's sleep** | **Random forest** | **16.5** | **0.15** | **0.68** |
+| baseline (mean) | - | 17.8 | -0.04 | 0.50 |
+| A | ridge / logistic | 17.7 | 0.00 | 0.59 |
+| B | random forest | 16.5 | 0.16 | 0.67 |
+
+With only evening information the models are about as good as the mean. Adding the coming night's sleep helps a bit. The most important features were hours asleep, calories burned and respiratory rate. Knowing that it is the exam period or that I had the flu did not help much, because these are already visible in HRV, resting HR and respiratory rate.
 
 ![Feature importance](figures/11_feature_importance.png)
 
-The most important predictors are **hours asleep tonight**, **respiratory rate tonight** (which rises when I'm getting sick) and **day strain**.
+## Conclusion and limitations
 
-## 5. Conclusions & limitations
+Starting school did not change my recovery, but the exam period did: my HRV went down, my resting heart rate went up and my recovery dropped, even though I slept the same amount and exercised less. The flu days were not included in this comparison, so this looks like stress from exams. The flu at the end made everything worse. The one thing that helped in every period was sleeping at least 7 hours.
 
-**What I'll change:** aim for 7 h or more of sleep and fall asleep before 03:00. These are the two levers with large, significant effects that are under my control. On days after hard training, expect lower recovery instead of worrying about it.
-
-**Limitations:** one person, about 4 months, observational data (association, not causation). The journal covers only half of the days. WHOOP's recovery algorithm is proprietary and partly built from HRV/RHR. The Nov–Dec drop coincides with exam season and an illness, but the data cannot separate these causes.
+Limitations: data from one person over about 4 months; observational data (no causal conclusions); the periods are also different seasons (shorter and colder days in Nov-Dec, and my skin temperature rose slowly from 33.4 °C in summer to 34.1 °C in the exam period), so part of the HRV and resting HR change could be seasonal and not only because of exams; the exam period start date was chosen after seeing the data (checked with the robustness test); the flu period is short (9 days) and overlaps with the end of the second midterms; the journal was mostly empty during exams; and the WHOOP recovery algorithm is not public.
 
 ## Repository structure
 
 ```
-├── data/
-│   ├── *.csv                   # raw WHOOP export (privacy-filtered journal)
-│   └── processed/daily.csv     # one row per day (built by src/prepare_data.py)
-├── notebooks/
-│   ├── 01_eda.ipynb
-│   ├── 02_hypothesis_tests.ipynb
-│   └── 03_machine_learning.ipynb
-├── figures/                    # all plots used here
-├── reports/report.pdf          # short written report
-├── src/prepare_data.py, style.py
-└── requirements.txt
+data/                 raw WHOOP export and processed/daily.csv
+notebooks/            01_eda, 02_hypothesis_tests, 03_machine_learning
+figures/              plots
+reports/report.pdf    report
+src/                  prepare_data.py, style.py
+requirements.txt
 ```
 
-**Reproduce:** `pip install -r requirements.txt` → `python src/prepare_data.py` → run the notebooks in order.
-
+To run: `pip install -r requirements.txt`, then `python src/prepare_data.py`, then run the notebooks in order.
