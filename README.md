@@ -3,7 +3,7 @@
 DSA 210 Introduction to Data Science, Sabancı University, Fall 2026
 Engin Veli Fedaioğlu
 
-**Main finding: starting school did not change my recovery, but the exam period did. My recovery dropped by about 11 points and my HRV and resting heart rate got worse, even though I slept the same number of hours.**
+**Main finding: I found no clear change in my recovery when school started, but during the exam period it was about 11 points lower. My HRV was also lower and my resting heart rate higher, even though I slept about the same number of hours.**
 
 ![Periods](figures/08_hypothesis_tests.png)
 
@@ -17,14 +17,14 @@ Report: [reports/report.pdf](reports/report.pdf) | Notebooks: [01_eda](notebooks
 
 ## Summary of results
 
-1. **Starting school did not matter.** The first five weeks of the semester looked the same as summer (65% vs 64%, p = 0.79).
-2. **The exam period did.** Recovery went down by about 11 points (p = 0.047), HRV went down by 12.5 ms and resting heart rate went up by 4 bpm (both p < 0.001). I slept the same number of hours, trained less and walked about the same (phone steps), so this looks like stress from exams. The flu days are not included in this comparison.
+1. **No clear change when school started.** Recovery in the first five weeks of the semester was similar to summer (65% vs 64%, p = 0.79). The confidence interval is wide (-7 to +9 points), so a small change is still possible.
+2. **Worse numbers in the exam period.** Recovery was about 11 points lower (p = 0.047), HRV was 12.5 ms lower and resting heart rate was 4 bpm higher (both p < 0.001). I slept about the same number of hours, trained less and walked about the same (phone steps). Exam stress is a possible reason, but the season also changed, so I cannot say that exams caused it. The flu days are not included in this comparison.
 3. **My habits changed too.** I fell asleep about 45 minutes later and filled the WHOOP journal on only 34% of days (81% in summer). When I got influenza on 15 Dec, recovery dropped to 1% for two days.
-4. **Sleep helps in every period.** After at least 7 hours of sleep my recovery was about 16 points higher, also during exams and the flu.
+4. **Longer sleep goes with better recovery in every period.** After at least 7 hours of sleep my recovery was about 16 points higher on average, and the difference is there during exams and the flu too.
 
 ## About the data
 
-I have been wearing a WHOOP band since August 2026. I wear it 24/7 and only take it off for about 5-10 minutes a day to clean and disinfect it. In this project I use 134 days of my own WHOOP data (12 Aug - 23 Dec 2026), together with the daily step counts from my iPhone (I changed phones on 25 Oct; on each day the larger total of the two phones is used, so steps are not counted twice). Classes started on 28 Sep, the first and second midterms were in Nov-Dec (the second midterms ended on 21 Dec), and I had influenza from 15 Dec. The flu days are kept as a separate period, so that the effect of exams is not mixed with the effect of being sick.
+I have been wearing a WHOOP band since August 2026. I wear it 24/7 and only take it off for about 5-10 minutes a day to clean and disinfect it. In this project I use 134 days of my own WHOOP data (12 Aug - 23 Dec 2026), together with the daily step counts from my iPhone (I changed phones on 25 Oct; on each day the larger total of the two phones is used, so steps are not counted twice). Classes started on 28 Sep, the first and second midterms were in Nov-Dec (the second midterms ended on 21 Dec), and I had influenza from 15 Dec. The flu days are kept as a separate period, so that the exam period is not mixed with being sick.
 
 ![Recovery over time](figures/01_recovery_timeline.png)
 
@@ -59,8 +59,8 @@ All tests are two-sided with alpha = 0.05. The flu days are not used in H2, H3 a
 
 | | Question | Test | Result (difference, 95% CI) | Decision |
 |---|---|---|---|---|
-| H1 | Did starting school lower my recovery? (summer vs early semester) | Mann-Whitney | 64.4 vs 65.4, diff +1.0 [-7.1, 9.0], p = 0.79 | fail to reject |
-| H2 | Did the exam period lower my recovery? (early semester vs exam period) | Mann-Whitney | 65.4 vs 54.4, diff -11.0 [-20.0, -1.6], p = 0.047 | reject |
+| H1 | Did my recovery change when school started? (summer vs early semester) | Mann-Whitney | 64.4 vs 65.4, diff +1.0 [-7.1, 9.0], p = 0.79 | fail to reject |
+| H2 | Was my recovery different in the exam period? (early semester vs exam period) | Mann-Whitney | 65.4 vs 54.4, diff -11.0 [-20.0, -1.6], p = 0.047 | reject |
 | H3 | Did HRV and resting HR change in the exam period? (Bonferroni, alpha/2) | Mann-Whitney | HRV -12.5 ms [-17.2, -7.5], RHR +4.0 bpm [2.4, 5.6], both p < 0.001 | reject |
 | H4 | Is filling the journal independent of the period? | chi-square, df = 2 | chi2 = 22.0, p < 0.001 | reject |
 | H5 | Is recovery the same after >= 7 h and < 7 h of sleep? | Mann-Whitney | 69.5 vs 53.0, diff +16.5 [10.1, 23.2], p < 0.001 | reject |
@@ -71,7 +71,7 @@ For H4, I filled the journal on 81% of days in summer, 44% in the early semester
 
 ![Journal by period](figures/13_journal_by_period.png)
 
-For H5, the effect of sleep is there in every period:
+For H5, the difference is there in every period:
 
 | | < 7 h sleep | >= 7 h sleep |
 |---|---|---|
@@ -80,7 +80,7 @@ For H5, the effect of sleep is there in every period:
 | Exam period | 45.9 | 66.7 |
 | Flu | 45.4 | 59.2 |
 
-Extra checks (in notebook 02): training days are followed by about 11 points lower recovery (p = 0.023), there is no difference between weekdays, and none of the 21 journal habits is significant after multiple testing correction.
+Extra checks (in notebook 02): training days are followed by about 11 points lower recovery (p = 0.023), there is no significant difference between weekdays, and none of the 21 journal habits is significant after multiple testing correction.
 
 ## Machine learning
 
