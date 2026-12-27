@@ -13,7 +13,7 @@ Engin Veli Fedaioğlu
 | Mean recovery | 64% | 65% | 54% | 52% |
 | Red days (recovery <= 33%) | 3 of 46 | 2 of 34 | 11 of 44 | 2 of 9 |
 
-Report: [reports/report.pdf](reports/report.pdf) | Notebooks: [01_eda](notebooks/01_eda.ipynb), [02_hypothesis_tests](notebooks/02_hypothesis_tests.ipynb), [03_machine_learning](notebooks/03_machine_learning.ipynb)
+Report: [reports/report.pdf](reports/report.pdf) | Notebooks: [01_eda](notebooks/01_eda.ipynb), [02_hypothesis_tests](notebooks/02_hypothesis_tests.ipynb), [03_machine_learning](notebooks/03_machine_learning.ipynb), [04_causal_inference](notebooks/04_causal_inference.ipynb)
 
 ## Summary of results
 
@@ -21,6 +21,7 @@ Report: [reports/report.pdf](reports/report.pdf) | Notebooks: [01_eda](notebooks
 2. **Worse numbers in the exam period.** Recovery was about 11 points lower (p = 0.047), HRV was 12.5 ms lower and resting heart rate was 4 bpm higher (both p < 0.001). I slept about the same number of hours, trained less and walked about the same (phone steps). Exam stress is a possible reason, but the season also changed, so I cannot say that exams caused it. The flu days are not included in this comparison.
 3. **My habits changed too.** I fell asleep about 45 minutes later and filled the WHOOP journal on only 34% of days (81% in summer). When I got influenza on 15 Dec, recovery dropped to 1% for two days.
 4. **Longer sleep goes with better recovery in every period.** After at least 7 hours of sleep my recovery was about 16 points higher on average, and the difference is there during exams and the flu too.
+5. **A part of the sleep difference comes from other things.** When I compare similar nights with each other, the difference gets smaller: about 11-15 points, and 4-8 points if bedtime is also taken into account.
 
 ## About the data
 
@@ -101,6 +102,25 @@ With only evening information the models are about as good as the mean. Adding t
 
 ![Feature importance](figures/11_feature_importance.png)
 
+## Causal question: does sleeping at least 7 hours improve my recovery?
+
+H5 shows only an association. Long and short nights may be different in other ways too, so in notebook 04 I compare similar nights with each other. The treatment T is sleeping at least 7 hours and the outcome Y is recovery the next morning. The confounders are things that were known before the night.
+
+![Causal diagram](figures/14_causal_diagram.png)
+
+After 8 of the 9 days with a nap I slept less than 7 hours, so these days have no similar nights to compare with and were left out (123 nights are used). Before long nights my recovery was already higher that morning (65 vs 57) and my strain was lower, so the simple comparison is not fair.
+
+| Method | Difference in recovery | 95% CI |
+|---|---|---|
+| Naive difference | +16.2 | [9.8, 23.6] |
+| Weighting with the propensity score (IPW) | +12.0 | [5.4, 18.9] |
+| Outcome model (linear regression) | +11.3 | [4.8, 18.1] |
+| Matching on the propensity score | +15.1 | [4.5, 20.6] |
+
+![Causal effect](figures/15_causal_effect.png)
+
+The difference gets smaller but it stays positive. Bedtime matters: my short nights are often also late nights, and when bedtime is added only 4-8 points are left, with confidence intervals that are close to 0 or include it. HRV was also about 5-7 ms higher after long nights, so the result is not only there because WHOOP uses sleep to calculate recovery. This fits the idea that longer sleep helps, but it is not proof: stress or starting to get sick could affect both sleep and recovery, and I did not measure them.
+
 ## Conclusion and limitations
 
 When school started, there was no significant change in my recovery. However, during the exam period, my HRV decreased, my resting heart rate increased, and my recovery became worse, even though my sleep duration stayed the same and I exercised less. Since the days when I had the flu were excluded from this comparison, these changes may be related to exam stress. Getting the flu at the end of the period made my results even worse. One common finding across all periods was that sleeping at least 7 hours was associated with better recovery.
@@ -111,7 +131,7 @@ There are some limitations to this study. First, the data was collected from onl
 
 ```
 data/                 raw WHOOP export and processed/daily.csv
-notebooks/            01_eda, 02_hypothesis_tests, 03_machine_learning
+notebooks/            01_eda, 02_hypothesis_tests, 03_machine_learning, 04_causal_inference
 figures/              plots
 reports/report.pdf    report
 src/                  prepare_data.py, style.py
